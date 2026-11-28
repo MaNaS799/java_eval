@@ -21,6 +21,12 @@ public class HomeController {
         this.userService = userService;
     }
 
+    @GetMapping(value = "/ping", produces = "text/plain")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public String ping() {
+        return "pong";
+    }
+
     @GetMapping("/")
     public String index(Authentication authentication) {
         if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
