@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: main(~{::title}, ~{::section}, 'requests')}">
+<head>
+    <title th:text="'Request Tracking #' + ${req.id}">Request Tracking</title>
+</head>
+<body>
+<section>
+    <div style="margin-bottom: var(--space-4);">
+        <a th:href="@{/student/requests}" style="color: var(--color-primary); font-size: var(--font-size-sm); text-decoration: none;">&larr; Back to My Requests</a>
+    </div>
+
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <h1 class="page-title">Request #<span th:text="${req.id}">1</span> Tracking</h1>
+            <p class="page-subtitle" th:text="${req.exam.name} + ' &bull; Question ' + ${req.question.questionNumber}">Exam &bull; Question</p>
+        </div>
+        <div>
+            <span th:replace="~{fragments/badges :: requestStatus(${req.status})}"></span>
+        </div>
+    </div>
+
+    <!-- Request Details Card -->
+    <div class="card">
+        <h2 class="card-title">Submission Details</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); background: var(--color-surface-hover); padding: var(--space-4); border-radius: var(--radius-md);">
+            <div>
+                <div style="font-size: var(--font-size-xs); color: var(--color-muted); text-transform: uppercase;">Examination</div>
+                <div style="font-weight: var(--font-weight-semibold); color: var(--color-text);" th:text="${req.exam.name}">Exam</div>
+            </div>
+            <div>
+                <div style="font-size: var(--font-size-xs); color: var(--color-muted); text-transform: uppercase;">Question Target</div>
+                <div style="font-weight: var(--font-weight-semibold); color: var(--color-text);">
+                    Question <span th:text="${req.question.questionNumber}">4</span> (Max: <span th:text="${req.question.maxMarks}">10.0</span>)
+                </div>
+            </div>
+            <div>
+                <div style="font-size: var(--font-size-xs); color: var(--color-muted); text-transform: uppercase;">Current Marks</div>
+                <div style="font-weight: var(--font-weight-semibold); color: var(--color-text);" th:text="${currentMark}">2.0</div>
+            </div>
+            <div>
+                <div style="font-size: var(--font-size-xs); color: var(--color-muted); text-transform: uppercase;">Submitted Date</div>
+                <div style="font-weight: var(--font-weight-semibold); color: var(--color-text);" th:text="${#temporals.format(req.createdAt, 'dd MMM yyyy HH:mm')}">Date</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Question Text</label>
+            <div style="padding: var(--space-3); background: var(--color-surface-hover); border-radius: var(--radius-md); font-size: var(--font-size-sm); color: var(--color-text);"
+                 th:text="${req.question.questionText}">
+                Question statement.
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Your Submitted Justification</label>
+            <div style="padding: var(--space-4); background: var(--color-surface-hover); border-left: 3px solid var(--color-primary); border-radius: var(--radius-md); font-size: var(--font-size-sm);"
+                 th:text="${req.reason}">
+                Reason text.
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Decision Card -->
+    <div class="card">
+        <h2 class="card-title">Faculty Review Outcome</h2>
+
+        <div th:if="${#lists.isEmpty(reviews)}" style="color: var(--color-muted); padding: var(--space-4) 0;">
+            ⏳ Your request is currently awaiting faculty review. You will see updated marks and comments here once decided.
+        </div>
+
+        <div th:if="${!#lists.isEmpty(reviews)}">
+            <div th:each="rev : ${reviews}" style="border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+                    <div>
+                        <strong>Reviewed by:</strong> <span th:text="${rev.faculty.name}">Prof. Alan Turing</span>
+                        <span style="color: var(--color-muted); font-size: var(--font-size-xs); margin-left: var(--space-2);"
+                              th:text="${#temporals.format(rev.reviewedAt, 'dd MMM yyyy HH:mm')}">Time</span>
+                    </div>
+                    <div>
+                        <span th:if="${rev.decision.name() == 'APPROVED'}" class="badge badge-approved">Approved</span>
+                        <span th:if="${rev.decision.name() == 'REJECTED'}" class="badge badge-rejected">Rejected</span>
+                    </div>
+                </div>
+
+                <div th:if="${rev.decision.name() == 'APPROVED'}" style="margin-bottom: var(--space-3); background: var(--color-success-bg); padding: var(--space-3); border-radius: var(--radius-sm); border: 1px solid var(--color-success-border);">
+                    <strong>Revised Marks Awarded:</strong>
+                    <span style="font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-success); margin-left: var(--space-2);"
+                          th:text="${rev.revisedMarks}">7.0</span>
+                    / <span th:text="${req.question.maxMarks}">10.0</span>
+                </div>
+
+                <div>
+                    <strong>Faculty Comments:</strong>
+                    <p style="margin-top: var(--space-1); font-size: var(--font-size-sm); color: var(--color-text-secondary);"
+                       th:text="${rev.comments != null and !rev.comments.isEmpty() ? rev.comments : 'No comments provided.'}">Comments</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

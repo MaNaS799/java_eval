@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: main(~{::title}, ~{::section}, 'dashboard')}">
+<head>
+    <title>Student Dashboard - Exam Review Portal</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h1 class="page-title">Welcome, <span th:text="${student.name}">Student</span></h1>
+        <p class="page-subtitle">View examination results and manage your re-evaluation requests</p>
+    </div>
+
+    <!-- Stat Summary Cards (Bento Telemetry Grid) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6);">
+        <div class="card" style="margin-bottom: 0;">
+            <div class="font-mono" style="font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                Exams Enrolled
+            </div>
+            <div class="font-mono text-emerald font-mono-stat" th:text="${results.size()}">0</div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+            <div class="font-mono" style="font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                Pending Requests
+            </div>
+            <div class="font-mono text-amber font-mono-stat" th:text="${pendingCount}">0</div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+            <div class="font-mono" style="font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                Approved Reviews
+            </div>
+            <div class="font-mono text-emerald font-mono-stat" th:text="${approvedCount}">0</div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+            <div class="font-mono" style="font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                Rejected Reviews
+            </div>
+            <div class="font-mono text-rose font-mono-stat" th:text="${rejectedCount}">0</div>
+        </div>
+    </div>
+
+    <!-- Quick Examinations List -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+            <h2 class="card-title" style="margin-bottom: 0;">My Examinations</h2>
+            <a th:href="@{/student/exams}" class="btn btn-secondary btn-sm font-mono">View All &rarr;</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(results)}" class="empty-state-bento">
+            <div class="empty-state-ascii">
+   .---.
+  /     \    [ NO_ACTIVE_EXAM_RESULTS ]
+ | () () |   TELEMETRY: RECORDS_EMPTY
+  \  _  /
+   '---'</div>
+            <p>No examination results found.</p>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(results)}" class="table-container" style="margin-bottom: 0;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Examination</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Total Marks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${results}">
+                        <td><strong th:text="${r.exam.name}">Midterm</strong></td>
+                        <td th:text="${r.exam.subject}">Computer Science</td>
+                        <td>
+                            <div th:replace="~{fragments/badges :: examStatus(${r.exam.status})}"></div>
+                        </td>
+                        <td><span class="font-mono text-emerald" style="font-weight: 600;" th:text="${r.totalMarks}">0.0</span></td>
+                        <td>
+                            <a th:href="@{'/student/exams/' + ${r.exam.id}}" class="btn btn-primary btn-sm">View Breakdown</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+            <h2 class="card-title" style="margin-bottom: 0;">Recent Re-evaluation Requests</h2>
+            <a th:href="@{/student/requests}" class="btn btn-secondary btn-sm font-mono">View All &rarr;</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(requests)}" class="empty-state-bento">
+            <div class="empty-state-ascii">
+   +-----+
+   | - - |   [ NO_DISPUTE_REQUESTS_LOGGED ]
+   |  =  |   ALL_EXAMINATIONS_NOMINAL
+   +-----+</div>
+            <p>You have not submitted any re-evaluation requests yet.</p>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(requests)}" class="table-container" style="margin-bottom: 0;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Exam</th>
+                        <th>Question</th>
+                        <th>Date Submitted</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="req : ${requests}">
+                        <td><strong th:text="${req.exam.name}">Exam</strong></td>
+                        <td class="font-mono">Q<span th:text="${req.question.questionNumber}">1</span></td>
+                        <td class="font-mono" style="color: var(--color-text-secondary); font-size: 0.8rem;" th:text="${#temporals.format(req.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td>
+                            <div th:replace="~{fragments/badges :: requestStatus(${req.status})}"></div>
+                        </td>
+                        <td>
+                            <a th:href="@{'/student/requests/' + ${req.id}}" class="btn btn-secondary btn-sm">Details</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

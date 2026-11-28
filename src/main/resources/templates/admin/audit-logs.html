@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: main(~{::title}, ~{::section}, 'audit-logs')}">
+<head>
+    <title>Audit Logs - Admin</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h1 class="page-title">System Audit Trail</h1>
+        <p class="page-subtitle">Immutable log of security events, marks revisions, examination lifecycle updates, and review decisions</p>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card" style="padding: var(--space-4); margin-bottom: var(--space-6);">
+        <form th:action="@{/admin/audit-logs}" method="get" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4);">
+            <div style="flex: 1; min-width: 180px;">
+                <label for="action" class="form-label">Filter Action</label>
+                <select name="action" id="action" class="form-control font-mono" onchange="this.form.submit()">
+                    <option value="ALL">All Actions</option>
+                    <option value="EXAM_CREATED" th:selected="${selectedAction == 'EXAM_CREATED'}">EXAM_CREATED</option>
+                    <option value="EXAM_PUBLISHED" th:selected="${selectedAction == 'EXAM_PUBLISHED'}">EXAM_PUBLISHED</option>
+                    <option value="REEVALUATION_OPENED" th:selected="${selectedAction == 'REEVALUATION_OPENED'}">REEVALUATION_OPENED</option>
+                    <option value="REEVALUATION_CLOSED" th:selected="${selectedAction == 'REEVALUATION_CLOSED'}">REEVALUATION_CLOSED</option>
+                    <option value="MARK_RECORDED" th:selected="${selectedAction == 'MARK_RECORDED'}">MARK_RECORDED</option>
+                    <option value="MARKS_REVISED" th:selected="${selectedAction == 'MARKS_REVISED'}">MARKS_REVISED</option>
+                    <option value="REQUEST_SUBMITTED" th:selected="${selectedAction == 'REQUEST_SUBMITTED'}">REQUEST_SUBMITTED</option>
+                    <option value="REQUEST_UNDER_REVIEW" th:selected="${selectedAction == 'REQUEST_UNDER_REVIEW'}">REQUEST_UNDER_REVIEW</option>
+                    <option value="REVIEW_COMPLETED" th:selected="${selectedAction == 'REVIEW_COMPLETED'}">REVIEW_COMPLETED</option>
+                </select>
+            </div>
+
+            <div style="flex: 1; min-width: 180px;">
+                <label for="resourceType" class="form-label">Filter Resource</label>
+                <select name="resourceType" id="resourceType" class="form-control font-mono" onchange="this.form.submit()">
+                    <option value="ALL">All Resources</option>
+                    <option value="EXAM" th:selected="${selectedResource == 'EXAM'}">EXAM</option>
+                    <option value="QUESTION" th:selected="${selectedResource == 'QUESTION'}">QUESTION</option>
+                    <option value="MARKS" th:selected="${selectedResource == 'MARKS'}">MARKS</option>
+                    <option value="REQUEST" th:selected="${selectedResource == 'REQUEST'}">REQUEST</option>
+                    <option value="REVIEW" th:selected="${selectedResource == 'REVIEW'}">REVIEW</option>
+                </select>
+            </div>
+
+            <div style="flex: 1; min-width: 200px;">
+                <label for="userId" class="form-label">Filter User</label>
+                <select name="userId" id="userId" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Users</option>
+                    <option th:each="u : ${users}"
+                            th:value="${u.id}"
+                            th:text="${u.name} + ' (' + ${u.role} + ')'"
+                            th:selected="${selectedUserId != null and selectedUserId == u.id}">User</option>
+                </select>
+            </div>
+
+            <div>
+                <a th:href="@{/admin/audit-logs}" class="btn btn-secondary font-mono">Reset Filters</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Audit Log Table -->
+    <div class="card">
+        <div th:if="${#lists.isEmpty(logs)}" class="empty-state-bento">
+            <div class="empty-state-ascii">
+   [?] NO_MATCHING_AUDIT_RECORDS
+   QUERY: FILTER_CRITERIA_EMPTY_RESULT
+            </div>
+            <p>No audit records match the selected filter criteria.</p>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(logs)}" class="table-container" style="margin-bottom: 0;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 180px;">Timestamp</th>
+                        <th style="width: 180px;">Actor</th>
+                        <th style="width: 180px;">Action</th>
+                        <th style="width: 140px;">Resource</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="l : ${logs}">
+                        <td class="font-mono" style="font-size: 0.8rem; color: var(--color-text-secondary);" th:text="${#temporals.format(l.timestamp, 'dd MMM yyyy HH:mm:ss')}">Time</td>
+                        <td>
+                            <strong th:text="${l.user != null ? l.user.name : 'SYSTEM'}">Actor</strong>
+                            <div th:if="${l.user != null}" class="font-mono text-muted" style="font-size: var(--font-size-xs);" th:text="${l.user.email}"></div>
+                        </td>
+                        <td>
+                            <span class="badge font-mono badge-submitted" th:text="${l.action}">ACTION</span>
+                        </td>
+                        <td>
+                            <span th:if="${l.resourceType != null}" class="badge font-mono badge-draft"
+                                  th:text="${l.resourceType} + (${l.resourceId != null} ? ' #' + ${l.resourceId} : '')">RESOURCE</span>
+                            <span th:if="${l.resourceType == null}" class="font-mono text-muted" style="font-size: var(--font-size-xs);">-</span>
+                        </td>
+                        <td>
+                            <span th:text="${l.description}">Audit description</span>
+                            <div th:if="${l.previousValue != null or l.updatedValue != null}" class="font-mono" style="font-size: var(--font-size-xs); margin-top: var(--space-1); color: var(--color-muted);">
+                                <span th:if="${l.previousValue != null}">Prev: <span class="text-rose" th:text="${l.previousValue}"></span></span>
+                                <span th:if="${l.updatedValue != null}" style="margin-left: var(--space-2);">New: <span class="text-emerald" th:text="${l.updatedValue}"></span></span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>

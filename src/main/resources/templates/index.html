@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: main(~{::title}, ~{::section}, 'home')}">
+<head>
+    <title>Exam Question Re-evaluation & Review Management System</title>
+</head>
+<body>
+<section>
+    <div class="card">
+        <div class="ascii-art-box" style="margin-top: 0; margin-bottom: 1.5rem; display: block; text-align: left;">
+ +------------------------------------------------------------------------+
+ | [ EVALIS // ACADEMIC_DISPUTE_RESOLUTION_SYSTEM_V3.4 ]                 |
+ | STATUS: OPERATIONAL  ::  INTEGRITY_CHECK: PASS  ::  PORT: 8080         |
+ +------------------------------------------------------------------------+
+  /\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\_/\</div>
+
+        <div class="page-header">
+            <h1 class="page-title">Exam Question Re-evaluation Portal</h1>
+            <p class="page-subtitle">Digitized Post-Examination Review & Quality Assurance Workflow</p>
+        </div>
+
+        <p style="color: var(--color-text-secondary); margin-bottom: var(--space-4); line-height: 1.6;">
+            Welcome to the Exam Question Re-evaluation and Review Management System. This platform facilitates transparent, question-level review requests, automated faculty aggregation, and auditable mark revisions.
+        </p>
+
+        <!-- Unauthenticated Quick Start -->
+        <div sec:authorize="isAnonymous()">
+            <div style="display: flex; gap: var(--space-4); margin-top: var(--space-6); margin-bottom: var(--space-8);">
+                <a th:href="@{/login}" class="btn btn-primary">Sign In to Portal</a>
+            </div>
+
+            <div style="border-top: 1px solid var(--bento-border); padding-top: var(--space-6);">
+                <h3 style="font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-3); color: #F8FAFC;">
+                    Portal Roles & Workflows
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4);">
+                    <div class="bento-card" style="padding: var(--space-4); margin-bottom: 0;">
+                        <div class="badge badge-submitted font-mono" style="margin-bottom: var(--space-2);">Student Portal</div>
+                        <p style="font-size: var(--font-size-xs); color: var(--color-text-secondary); margin: var(--space-2) 0; line-height: 1.5;">
+                            View question-wise marks, identify discrepancies, submit justification-backed review claims, and track real-time resolution.
+                        </p>
+                        <span class="font-mono text-muted" style="font-size: 0.725rem;">student@example.com / student123</span>
+                    </div>
+
+                    <div class="bento-card" style="padding: var(--space-4); margin-bottom: 0;">
+                        <div class="badge badge-under-review font-mono" style="margin-bottom: var(--space-2);">Faculty Portal</div>
+                        <p style="font-size: var(--font-size-xs); color: var(--color-text-secondary); margin: var(--space-2) 0; line-height: 1.5;">
+                            Manage exams, view question request clusters, review student submissions, award revised marks, and retain grading authority.
+                        </p>
+                        <span class="font-mono text-muted" style="font-size: 0.725rem;">faculty@example.com / faculty123</span>
+                    </div>
+
+                    <div class="bento-card" style="padding: var(--space-4); margin-bottom: 0;">
+                        <div class="badge badge-approved font-mono" style="margin-bottom: var(--space-2);">Administration</div>
+                        <p style="font-size: var(--font-size-xs); color: var(--color-text-secondary); margin: var(--space-2) 0; line-height: 1.5;">
+                            Oversee student registry, exam lifecycle, and inspect tamper-evident audit logs across the institution.
+                        </p>
+                        <span class="font-mono text-muted" style="font-size: 0.725rem;">admin@example.com / admin123</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Authenticated Quick Jump -->
+        <div sec:authorize="isAuthenticated()" style="margin-top: var(--space-4);">
+            <div sec:authorize="hasRole('STUDENT')">
+                <a th:href="@{/student/dashboard}" class="btn btn-primary">Go to Student Dashboard &rarr;</a>
+            </div>
+            <div sec:authorize="hasRole('FACULTY')">
+                <a th:href="@{/faculty/dashboard}" class="btn btn-primary">Go to Faculty Dashboard &rarr;</a>
+            </div>
+            <div sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin/dashboard}" class="btn btn-primary">Go to Admin Dashboard &rarr;</a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
